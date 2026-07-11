@@ -8,9 +8,9 @@ const getBaseUrl = () => {
     return Config.API_URL;
   }
   if (Platform.OS === 'ios') {
-    return Config.API_URL_IOS || 'http://localhost:3000/api';
+    return Config.API_URL_IOS || 'http://127.0.0.1:3000';
   } else {
-    return Config.API_URL_ANDROID || 'http://10.0.2.2:3000/api';
+    return Config.API_URL_ANDROID || 'http://10.0.2.2:3000';
   }
 };
 

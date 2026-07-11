@@ -8,12 +8,13 @@ import {
   Share,
 } from 'react-native';
 import { useTheme } from '../../../hooks/useTheme';
-import { useGroupDetails } from '../hooks/useCompetitions';
+import { useGroupDetails, useGroups } from '../hooks/useCompetitions';
 import { useLeaderboard } from '../../leaderboard/hooks/useLeaderboard';
 import { AppBar } from '../../../components/AppBar';
 import { LoadingView } from '../../../components/LoadingView';
 import { ErrorView } from '../../../components/ErrorView';
 import { Card } from '../../../components/Card';
+import { Button } from '../../../components/Button';
 import Icon from 'react-native-vector-icons/Ionicons';
 import dayjs from 'dayjs';
 
@@ -21,8 +22,12 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
   const theme = useTheme();
   const { id: groupId, name: groupName } = route.params || {};
 
+  const { groups } = useGroups();
   const { group, events, isLoading: isGroupLoading, error: groupError, refetch: refetchGroup } = useGroupDetails(groupId);
   const { rankings, isLoading: isBoardLoading, error: boardError, refetch: refetchBoard } = useLeaderboard(groupId);
+
+  const groupFromList = groups.find((g) => g.id === groupId);
+  const userRole = groupFromList?.role || group?.role || 'MEMBER';
 
   const [activeTab, setActiveTab] = useState<'events' | 'leaderboard'>('events');
 
@@ -45,12 +50,11 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
   };
 
   const renderEventItem = ({ item }: { item: any }) => {
-    const isEventOpen = item.status === 'OPEN';
     const startsFormatted = item.startsAt ? dayjs(item.startsAt).format('MMM D, h:mm A') : null;
 
     return (
       <Card
-        onPress={() => isEventOpen && navigation.navigate('SubmitPrediction', { eventId: item.id, groupId })}
+        onPress={() => navigation.navigate('SubmitPrediction', { eventId: item.id, groupId })}
         style={styles.eventCard}
       >
         <View style={styles.eventRow}>
@@ -96,9 +100,7 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
                 {item.status}
               </Text>
             </View>
-            {isEventOpen && (
-              <Icon name="chevron-forward" size={18} color={theme.colors.primary} style={{ marginTop: 8 }} />
-            )}
+            <Icon name="chevron-forward" size={18} color={theme.colors.textMuted} style={{ marginTop: 8 }} />
           </View>
         </View>
       </Card>
@@ -145,7 +147,13 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
       <AppBar
         title={group?.name || groupName || 'League Info'}
         showBackButton
-        onBackPress={() => navigation.goBack()}
+        onBackPress={() => {
+          if (navigation.canGoBack()) {
+            navigation.goBack();
+          } else {
+            navigation.replace('Main');
+          }
+        }}
         rightAction={
           group && (
             <TouchableOpacity onPress={handleShareCode} activeOpacity={0.7} style={styles.shareIcon}>
@@ -176,9 +184,9 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
                 <Text style={[theme.typography.bodySmall, { color: theme.colors.textSecondary }]}>
                   Your Membership Role
                 </Text>
-                <View style={[styles.roleBadge, { backgroundColor: group.role === 'ADMIN' ? theme.colors.primaryLight : (theme.dark ? '#334155' : '#f1f5f9'), marginTop: 4 }]}>
-                  <Text style={[theme.typography.caption, { color: group.role === 'ADMIN' ? theme.colors.primary : theme.colors.textSecondary, fontWeight: '600' }]}>
-                    {group.role ?? 'MEMBER'}
+                <View style={[styles.roleBadge, { backgroundColor: userRole === 'ADMIN' ? theme.colors.primaryLight : (theme.dark ? '#334155' : '#f1f5f9'), marginTop: 4 }]}>
+                  <Text style={[theme.typography.caption, { color: userRole === 'ADMIN' ? theme.colors.primary : theme.colors.textSecondary, fontWeight: '600' }]}>
+                    {userRole}
                   </Text>
                 </View>
               </View>
@@ -230,6 +238,15 @@ export const CompetitionDetailsScreen = ({ route, navigation }: any) => {
         </View>
 
         {/* DATA LIST */}
+        {activeTab === 'events' && userRole === 'ADMIN' && (
+          <Button
+            title="Create Event"
+            onPress={() => navigation.navigate('CreateEvent', { groupId })}
+            variant="outline"
+            style={{ marginBottom: 12 }}
+          />
+        )}
+
         {activeTab === 'events' ? (
           <FlatList
             data={events}

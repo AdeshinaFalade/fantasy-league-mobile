@@ -63,6 +63,7 @@ export interface Event {
   updatedAt: string;
   createdBy?: UserSummary;
   rules?: Rule[];
+  results?: any[];
 }
 
 export interface Prediction {

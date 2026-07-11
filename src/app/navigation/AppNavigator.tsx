@@ -10,6 +10,8 @@ import { SubmitPredictionScreen } from '../../features/competitions/screens/Subm
 import { useTheme } from '../../hooks/useTheme';
 import { useAppStore } from '../store/useAppStore';
 
+import { CreateEventScreen } from '../../features/competitions/screens/CreateEventScreen';
+
 const Stack = createStackNavigator<RootStackParamList>();
 
 export const AppNavigator = () => {
@@ -59,6 +61,7 @@ export const AppNavigator = () => {
         <Stack.Screen name="Main" component={TabNavigator} />
         <Stack.Screen name="CompetitionDetails" component={CompetitionDetailsScreen} />
         <Stack.Screen name="SubmitPrediction" component={SubmitPredictionScreen} />
+        <Stack.Screen name="CreateEvent" component={CreateEventScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

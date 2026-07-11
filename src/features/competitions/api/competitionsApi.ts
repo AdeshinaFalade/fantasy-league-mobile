@@ -41,6 +41,11 @@ export const competitionsApi = {
       const response = await apiClient.get<Event>(`/events/${id}`);
       return response.data;
     },
+
+    create: async (dto: { groupId: string; name: string; description?: string; startsAt: string }): Promise<Event> => {
+      const response = await apiClient.post<Event>('/events', dto);
+      return response.data;
+    },
   },
   
   rules: {

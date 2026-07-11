@@ -26,6 +26,7 @@ export type RootStackParamList = {
   // Create / Join Competition flows
   CreateCompetition: undefined;
   JoinCompetition: undefined;
+  CreateEvent: { groupId: string };
 };
 
 // Declaring global types so useNavigation is automatically typed

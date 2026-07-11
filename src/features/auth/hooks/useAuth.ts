@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAppStore } from '../../../app/store/useAppStore';
 import { authApi } from '../api/authApi';
 import { LoginDto, RegisterDto } from '../types';
@@ -7,6 +8,7 @@ export const useAuth = () => {
   const { setAuth, clearAuth, user, isAuthenticated } = useAppStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const login = async (dto: LoginDto) => {
     setLoading(true);
@@ -47,6 +49,7 @@ export const useAuth = () => {
     } catch (err) {
       // Clean auth locally even if network logout fails
     } finally {
+      queryClient.clear();
       clearAuth();
       setLoading(false);
     }

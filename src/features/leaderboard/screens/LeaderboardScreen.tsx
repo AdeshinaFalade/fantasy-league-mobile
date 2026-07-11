@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../../../hooks/useTheme';
 import { useGroups } from '../../competitions/hooks/useCompetitions';
 import { useLeaderboard } from '../hooks/useLeaderboard';
+import { useLeaderboardSocket } from '../hooks/useLeaderboardSocket';
 import { AppBar } from '../../../components/AppBar';
 import { LoadingView } from '../../../components/LoadingView';
 import { EmptyState } from '../../../components/EmptyState';
@@ -33,6 +34,9 @@ export const LeaderboardScreen = () => {
   }, [groups, selectedGroupId]);
 
   const { rankings, isLoading: isBoardLoading, refetch } = useLeaderboard(selectedGroupId || '');
+  
+  // Connect to leaderboard websocket to listen for updates
+  useLeaderboardSocket(selectedGroupId);
 
   const renderRankItem = ({ item }: { item: any }) => {
     const isTopThree = item.rank <= 3;
