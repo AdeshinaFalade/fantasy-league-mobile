@@ -4,13 +4,24 @@ import Config from 'react-native-config';
 import { tokenStorage } from './storage';
 
 const getBaseUrl = () => {
+  console.log('[apiClient] Config values:', {
+    API_URL: Config.API_URL,
+    API_URL_IOS: Config.API_URL_IOS,
+    API_URL_ANDROID: Config.API_URL_ANDROID,
+  });
+
   if (Config.API_URL) {
+    console.log('[apiClient] Using Config.API_URL:', Config.API_URL);
     return Config.API_URL;
   }
   if (Platform.OS === 'ios') {
-    return Config.API_URL_IOS || 'http://127.0.0.1:3000';
+    const url = Config.API_URL_IOS || 'http://127.0.0.1:3000';
+    console.log('[apiClient] Using iOS URL:', url);
+    return url;
   } else {
-    return Config.API_URL_ANDROID || 'http://10.0.2.2:3000';
+    const url = Config.API_URL_ANDROID || 'http://10.0.2.2:3000';
+    console.log('[apiClient] Using Android URL:', url);
+    return url;
   }
 };
 
@@ -26,6 +37,7 @@ export const apiClient = axios.create({
 // Request Interceptor: Attach JWT Token
 apiClient.interceptors.request.use(
   (config) => {
+    console.log('[apiClient] Outgoing request:', config.method?.toUpperCase(), (config.baseURL ?? '') + (config.url ?? ''));
     const token = tokenStorage.getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
